@@ -1548,8 +1548,8 @@ function prEntregar(id) {
 }
 function prMateriais() {
   var l = PR.d.materiais;
-  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Materiais disponíveis</h3><p class="p-nota">' + (PR.d.eu.equipe ? 'Todos os materiais cadastrados pela coordenação.' : 'Materiais liberados pela coordenação para as suas demandas. Abra com o mesmo e-mail do seu credenciamento.') + '</p>' +
-    (l.length ? l.map(function (m) { return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(m.titulo) + '</b><span class="a-selo">' + pEsc(m.tipo) + '</span></div><small>' + pEsc(m.id) + (m.data ? ' · atualizado em ' + pEsc(m.data) : '') + (m.especialidades ? ' · ' + pEsc(m.especialidades) : '') + '</small>' +
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Materiais disponíveis</h3><p class="p-nota">' + (PR.d.eu.equipe ? 'Todos os materiais cadastrados pela coordenação.' : 'Materiais liberados pela coordenação para as suas demandas, para a sua especialidade ou para você. Abra com o mesmo e-mail do seu credenciamento.') + '</p>' +
+    (l.length ? l.map(function (m) { return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(m.titulo) + '</b><span class="a-selo">' + pEsc(m.tipo) + '</span></div><small>' + pEsc(m.id) + (m.versao ? ' · versão ' + pEsc(m.versao) : '') + (m.data ? ' · atualizado em ' + pEsc(m.data) : '') + (m.responsavel ? ' · responsável: ' + pEsc(m.responsavel) : '') + (m.especialidades ? ' · ' + pEsc(m.especialidades) : '') + '</small>' +
       (m.descricao ? '<p>' + pEsc(m.descricao) + '</p>' : '') + (pLink(m.link) ? '<a class="p-btn p-btn-claro" target="_blank" rel="noopener" href="' + pLink(m.link) + '">Abrir material</a>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Nenhum material liberado ainda.</p>') + '</div>';
 }
 function prEntregas() {
