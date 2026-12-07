@@ -1415,7 +1415,7 @@ function aEntrar() {
 }
 function aSair(silencio) { aSb().then(function (sb) { return sb.auth.signOut(); }).then(function () { A.eu = null; A.trab = null; aEntrar(); if (!silencio) pAviso(pE('aRes'), 'ok', 'Você saiu da área restrita.'); }); }
 function aDesenhar() {
-  var e = A.eu, abas = (e.equipe ? [['prof', 'Área profissional']] : []).concat(!e.equipe || e.validado || e.perguntas.length ? [['perguntas', 'Minhas perguntas ao JusArmy']] : []);
+  var e = A.eu, abas = (e.equipe ? [['prof', 'Área profissional']] : []).concat(!e.equipe || e.validado || e.perguntas.length || (e.relatos || []).length ? [['perguntas', 'Meus relatos e perguntas']] : []);
   if (!abas.some(function (a) { return a[0] === A.aba; })) A.aba = abas[0][0];
   pE('aCorpo').innerHTML = '<div class="a-topo"><div><small>Conectado(a) como</small><b>' + pEsc(e.email) + '</b>' + (e.equipe ? ' <span class="a-selo">' + pEsc(e.equipe.nivel) + '</span>' : '') + '</div><button class="p-btn p-btn-claro" id="aSair">Sair</button></div>' +
     (abas.length > 1 ? '<div class="a-abas">' + abas.map(function (a) { return '<button class="' + (a[0] === A.aba ? 'on' : '') + '" data-aaba="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' : '') + '<div id="aAba"></div>';
@@ -1424,7 +1424,14 @@ function aDesenhar() {
   if (A.aba === 'prof') prCarregar(); else aPerguntas();
 }
 function aPerguntas() {
-  var e = A.eu, el = pE('aAba'), h = '';
+  var e = A.eu, el = pE('aAba'), h = '', rs = e.relatos || [];
+  if (rs.length) h += '<div class="p-card"><h3>Meus relatos</h3><p class="p-nota">Só você vê esta área. Aqui aparecem os relatos enviados com este e-mail, a situação de cada um e as atualizações da equipe para você.</p>' + rs.map(function (r) {
+    return '<div class="a-q"><div class="a-q-top"><b>Protocolo ' + pEsc(r.protocolo) + '</b><span class="a-selo' + (r.situacao === 'Concluído' ? ' ok' : /mais informa/.test(r.situacao) ? ' al' : '') + '">' + pEsc(r.situacao) + '</span></div>' +
+      '<small>' + pEsc(r.origem) + ' · enviado em ' + pEsc(r.recebido) + (r.show ? ' · show ' + pEsc(r.show) : '') + (r.setor ? ' · setor ' + pEsc(r.setor) : '') + (r.registros ? ' · com registros anexados' : '') + '</small>' +
+      (r.temas && r.temas.length ? '<p><small><b>Temas:</b> ' + pEsc(r.temas.join(', ')) + '</small></p>' : '') +
+      (r.complementacao ? '<div class="a-resp" style="background:#FFF6E5"><b>A equipe precisa de mais informações</b><p>' + pEsc(r.complementacao) + '</p><small>Responda pelo e-mail ou WhatsApp oficial da mobilização, informando o protocolo.</small></div>' : '') +
+      (r.atualizacao ? '<div class="a-resp"><b>Atualização da equipe</b> <small>' + pEsc(r.atualizadoEm) + '</small><p>' + pEsc(r.atualizacao) + '</p></div>' : '') +
+      (r.relato ? '<details class="pr-hist"><summary>Ver o que eu relatei</summary><div style="white-space:pre-wrap">' + pEsc(r.relato) + '</div></details>' : '') + '</div>'; }).join('') + '</div>';
   if (e.validado) {
     var resta = Math.max(0, e.limite - e.usadas);
     h += '<div class="p-card a-ok"><b>Participação confirmada</b><span>' + pEsc(e.origem) + '</span></div>';
