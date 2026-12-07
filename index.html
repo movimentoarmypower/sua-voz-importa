@@ -1497,7 +1497,8 @@ function prCarregar() {
     .catch(function (e) { el.innerHTML = '<div class="p-msg p-msg-erro">' + pEsc(e.message) + '</div>'; });
 }
 function prDesenhar() {
-  var d = PR.d, eu = d.eu, subs = PR_SUBS.filter(function (s) { return (s[0] !== 'cred' || eu.especialista) && (s[0] !== 'perguntas' || eu.equipe); });
+  var d = PR.d, eu = d.eu, pm = d.perm || {}, regra = { demandas: pm.demandas >= 1, entregas: pm.demandas >= 1, materiais: pm.materiais >= 1, conversas: pm.conversas >= 1, comunicados: pm.comunicados >= 1, cred: eu.especialista, perguntas: pm.perguntas >= 1 || eu.especialista };
+  var subs = PR_SUBS.filter(function (s) { return !(s[0] in regra) || regra[s[0]]; });
   if (!subs.some(function (s) { return s[0] === PR.sub; })) PR.sub = 'inicio';
   pE('aAba').innerHTML = '<div class="pr-g"><nav class="pr-nav">' + subs.map(function (s) { return '<button class="' + (s[0] === PR.sub ? 'on' : '') + '" data-prs="' + s[0] + '">' + s[1] + prCont(s[0]) + '</button>'; }).join('') + '</nav><div id="prCorpo" class="pr-corpo"></div></div>';
   document.querySelectorAll('[data-prs]').forEach(function (b) { b.onclick = function () { PR.sub = b.getAttribute('data-prs'); prDesenhar(); }; });
