@@ -487,6 +487,22 @@ body.modo-portal{background:#FBF4F9}
   #portal .p-mob-tit:after{margin-top:12px;width:48px}
   #portal .p-mob-texto p{font-size:16px}
 }
+/* Área profissional (07/12) */
+.pr-g{display:grid;grid-template-columns:250px 1fr;gap:18px;align-items:start}
+.pr-nav{display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--borda);border-radius:22px;padding:10px;position:sticky;top:80px}
+.pr-nav button{text-align:left;border:0;background:transparent;border-radius:14px;padding:10px 12px;font:700 14px Manrope,sans-serif;color:#4a3a4f;cursor:pointer}
+.pr-nav button:hover{background:#FBF4F9}.pr-nav button.on{background:var(--r4);color:#fff}
+.pr-n{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#F1A5AD;color:#3C0A44;font-size:11.5px;text-align:center;margin-left:4px}
+.pr-corpo .p-card{margin-bottom:14px}
+.a-selo.al{background:#FFF1D6;color:#8a5a00}
+.pr-ents{margin-top:8px;border-left:3px solid #F6E6F0;padding-left:10px}
+.pr-chat{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin:12px 0;padding:4px}
+.pr-msg{background:#FBF4F9;border-radius:16px;padding:8px 12px;max-width:85%}
+.pr-msg.meu{align-self:flex-end;background:#F1E4F5}
+.pr-msg p{margin:4px 0 0;white-space:pre-wrap}
+.pr-ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pr-ficha div{background:#FBF4F9;border-radius:14px;padding:10px 12px}.pr-ficha small{display:block;color:#7C6680;font-size:12px}
+@media(max-width:820px){.pr-g{grid-template-columns:1fr}.pr-nav{position:static;flex-direction:row;overflow-x:auto;border-radius:18px}.pr-nav button{white-space:nowrap}}
 
 </style>
 </head>
@@ -1362,7 +1378,7 @@ pE('pcConf').addEventListener('change', function () { pE('pcConfTxtL').classList
 
 
 /* ===== Área restrita: perguntas privadas ao JusArmy e área de trabalho da equipe ===== */
-var A = { sb: null, eu: null, trab: null, aba: 'perguntas', email: '' };
+var A = { sb: null, eu: null, trab: null, aba: '', email: '' };
 function aSb() {
   if (A.sb) return Promise.resolve(A.sb);
   return pChamar('campConfig').then(function (c) {
@@ -1397,13 +1413,13 @@ function aEntrar() {
 }
 function aSair(silencio) { aSb().then(function (sb) { return sb.auth.signOut(); }).then(function () { A.eu = null; A.trab = null; aEntrar(); if (!silencio) pAviso(pE('aRes'), 'ok', 'Você saiu da área restrita.'); }); }
 function aDesenhar() {
-  var e = A.eu, abas = [['perguntas', 'Minhas perguntas ao JusArmy']].concat(e.equipe ? [['trabalho', e.equipe.gestao ? 'Gestão e equipe' : 'Área de trabalho']] : []);
+  var e = A.eu, abas = (e.equipe ? [['prof', 'Área profissional']] : []).concat(!e.equipe || e.validado || e.perguntas.length ? [['perguntas', 'Minhas perguntas ao JusArmy']] : []);
   if (!abas.some(function (a) { return a[0] === A.aba; })) A.aba = abas[0][0];
   pE('aCorpo').innerHTML = '<div class="a-topo"><div><small>Conectado(a) como</small><b>' + pEsc(e.email) + '</b>' + (e.equipe ? ' <span class="a-selo">' + pEsc(e.equipe.nivel) + '</span>' : '') + '</div><button class="p-btn p-btn-claro" id="aSair">Sair</button></div>' +
     (abas.length > 1 ? '<div class="a-abas">' + abas.map(function (a) { return '<button class="' + (a[0] === A.aba ? 'on' : '') + '" data-aaba="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' : '') + '<div id="aAba"></div>';
   pE('aSair').onclick = function () { aSair(); };
   document.querySelectorAll('[data-aaba]').forEach(function (b) { b.onclick = function () { A.aba = b.getAttribute('data-aaba'); aDesenhar(); }; });
-  if (A.aba === 'trabalho') aTrabalho(); else aPerguntas();
+  if (A.aba === 'prof') prCarregar(); else aPerguntas();
 }
 function aPerguntas() {
   var e = A.eu, el = pE('aAba'), h = '';
@@ -1432,15 +1448,16 @@ function aPerguntas() {
     aToken().then(function (t) { return pChamar('sviCadastrar', [t, { nome: f.nome.value, whatsapp: f.whatsapp.value, cidade: f.cidade.value, como: f.como.value, aceite: f.aceite.checked }]); }).then(function (r) { b.disabled = false;
       if (!r || !r.ok) return pAviso(pE('aCRes'), 'erro', (r && r.erro) || 'Tente de novo.'); aIniciar(); }); };
 }
-function aTrabalho() {
-  var el = pE('aAba'); el.innerHTML = '<p class="p-vazio">Carregando a área de trabalho…</p>';
+function aTrabalho() { aTrabalhoEm('aAba'); }
+function aTrabalhoEm(alvo) {
+  A.alvo = alvo; var el = pE(alvo); el.innerHTML = '<p class="p-vazio">Carregando a área de trabalho…</p>';
   aToken().then(function (t) { return pChamar('sviTrabalho', [t]); }).then(function (r) {
     if (!r || !r.ok) throw new Error((r && r.erro) || 'Sem acesso.');
     A.trab = r; A.tf = A.tf || 'Aguardando'; aTrabDesenhar();
   }).catch(function (e) { el.innerHTML = '<div class="p-msg p-msg-erro">' + pEsc(e.message) + '</div>'; });
 }
 function aTrabDesenhar() {
-  var r = A.trab, eu = r.eu, el = pE('aAba'), n = r.numeros || {}, ps = r.perguntas, f = A.tf;
+  var r = A.trab, eu = r.eu, el = pE(A.alvo || 'aAba'), n = r.numeros || {}, ps = r.perguntas, f = A.tf;
   var cont = function (s) { return ps.filter(function (q) { return q.situacao === s; }).length; };
   var lista = ps.filter(function (q) { return f === 'Todas' || q.situacao === f; });
   var pend = r.cadastros.filter(function (c) { return c.situacao === 'Aguardando validação'; });
@@ -1455,7 +1472,7 @@ function aTrabDesenhar() {
       '<p>' + pEsc(q.pergunta) + '</p>' + (q.resposta ? '<div class="a-resp"><b>Resposta</b>' + (q.por ? ' <small>' + pEsc(q.por) + ' · ' + pEsc(q.em) + '</small>' : '') + '<p>' + pEsc(q.resposta) + '</p></div>' : '') + '<button class="p-btn p-btn-claro" data-resp="' + pEsc(q.id) + '">' + (q.resposta ? 'Editar' : 'Responder') + '</button></div>'; }).join('') : '<p class="p-vazio">Nada nesta lista.</p>') + '</div>';
   document.querySelectorAll('[data-tf]').forEach(function (b) { b.onclick = function () { A.tf = b.getAttribute('data-tf'); aTrabDesenhar(); }; });
   document.querySelectorAll('[data-val]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-val').split('|'); b.disabled = true;
-    aToken().then(function (t) { return pChamar('sviTrabValidar', [t, p[1], p[0]]); }).then(function (x) { if (!x || !x.ok) { b.disabled = false; return alert((x && x.erro) || 'Tente de novo.'); } aTrabalho(); }); }; });
+    aToken().then(function (t) { return pChamar('sviTrabValidar', [t, p[1], p[0]]); }).then(function (x) { if (!x || !x.ok) { b.disabled = false; return alert((x && x.erro) || 'Tente de novo.'); } aTrabalhoEm(A.alvo); }); }; });
   document.querySelectorAll('[data-resp]').forEach(function (b) { b.onclick = function () {
     var q = ps.filter(function (x) { return x.id === b.getAttribute('data-resp'); })[0];
     pModal('<h3>' + pEsc(q.id) + ' · ' + pEsc(q.tema) + '</h3><p>' + pEsc(q.pergunta) + '</p><label>Resposta (a pessoa vê só na área restrita)<textarea id="aRTxt" rows="7" maxlength="5000">' + pEsc(q.resposta) + '</textarea></label>' +
@@ -1463,11 +1480,109 @@ function aTrabDesenhar() {
       (eu.equipe ? '<label>Encaminhar para especialista<select id="aREnc"><option value="">Ninguém</option>' + r.especialistas.map(function (s) { return '<option value="' + pEsc(s.email) + '"' + (s.email === q.encaminhada ? ' selected' : '') + '>' + pEsc(s.nome + ' · ' + s.area) + '</option>'; }).join('') + '</select></label>' +
         '<label>Observação interna<textarea id="aRObs" rows="2">' + pEsc(q.obs) + '</textarea></label>' : '') + '<div id="aRRes"></div><button class="p-btn p-btn-roxo" id="aRSalvar">Salvar</button>');
     pE('aRSalvar').onclick = function () { var bt = this, d = { id: q.id, resposta: pE('aRTxt').value, situacao: pE('aRSit').value }; if (pE('aREnc')) { d.encaminhada = pE('aREnc').value; d.obs = pE('aRObs').value; }
-      bt.disabled = true; aToken().then(function (t) { return pChamar('sviTrabResponder', [t, d]); }).then(function (x) { bt.disabled = false; if (!x || !x.ok) return pAviso(pE('aRRes'), 'erro', (x && x.erro) || 'Tente de novo.'); pFechar(); aTrabalho(); }); };
+      bt.disabled = true; aToken().then(function (t) { return pChamar('sviTrabResponder', [t, d]); }).then(function (x) { bt.disabled = false; if (!x || !x.ok) return pAviso(pE('aRRes'), 'erro', (x && x.erro) || 'Tente de novo.'); pFechar(); aTrabalhoEm(A.alvo); }); };
   }; });
 }
 if (/^#(minha-area|area)/.test(location.hash)) setTimeout(function () { var s = pE('area'); if (s) s.scrollIntoView(); }, 600);
 aIniciar();
+
+
+/* ===== Área profissional (especialistas credenciados e equipe) — tudo dentro do portal ===== */
+var PR = { d: null, sub: 'inicio', grupo: 'geral' };
+var PR_SUBS = [['inicio', 'Minha área de trabalho'], ['demandas', 'Minhas demandas'], ['materiais', 'Materiais disponíveis'], ['entregas', 'Entregas e análises'], ['conversas', 'Conversas da equipe'],
+  ['comunicados', 'Comunicados da coordenação'], ['cred', 'Meu credenciamento'], ['perguntas', 'Perguntas do público'], ['ajuda', 'Ajuda e orientações']];
+function prCarregar() {
+  var el = pE('aAba'); el.innerHTML = '<p class="p-vazio">Carregando sua área de trabalho…</p>';
+  aToken().then(function (t) { return pChamar('sviProf', [t]); }).then(function (r) { if (!r || !r.ok) throw new Error((r && r.erro) || 'Sem acesso.'); PR.d = r; prDesenhar(); })
+    .catch(function (e) { el.innerHTML = '<div class="p-msg p-msg-erro">' + pEsc(e.message) + '</div>'; });
+}
+function prDesenhar() {
+  var d = PR.d, eu = d.eu, subs = PR_SUBS.filter(function (s) { return (s[0] !== 'cred' || eu.especialista) && (s[0] !== 'perguntas' || eu.equipe); });
+  if (!subs.some(function (s) { return s[0] === PR.sub; })) PR.sub = 'inicio';
+  pE('aAba').innerHTML = '<div class="pr-g"><nav class="pr-nav">' + subs.map(function (s) { return '<button class="' + (s[0] === PR.sub ? 'on' : '') + '" data-prs="' + s[0] + '">' + s[1] + prCont(s[0]) + '</button>'; }).join('') + '</nav><div id="prCorpo" class="pr-corpo"></div></div>';
+  document.querySelectorAll('[data-prs]').forEach(function (b) { b.onclick = function () { PR.sub = b.getAttribute('data-prs'); prDesenhar(); }; });
+  ({ inicio: prInicio, demandas: prDemandas, materiais: prMateriais, entregas: prEntregas, conversas: prConversas, comunicados: prComunicados, cred: prCred, perguntas: function () { pE('prCorpo').innerHTML = '<div id="aAbaQ"></div>'; aTrabalhoEm('aAbaQ'); }, ajuda: prAjuda })[PR.sub]();
+}
+function prAbertas() { return PR.d.demandas.filter(function (x) { return ['Enviada', 'Em elaboração', 'Ajustes solicitados'].indexOf(x.situacao) >= 0; }); }
+function prCont(s) { var n = s === 'demandas' ? prAbertas().length : s === 'comunicados' ? PR.d.comunicados.length : 0; return n ? ' <span class="pr-n">' + n + '</span>' : ''; }
+function prSit(s) { var ok = /Aprovada|Integrada/.test(s), al = /Ajustes|Enviada/.test(s); return '<span class="a-selo' + (ok ? ' ok' : '') + (al ? ' al' : '') + '">' + pEsc(s) + '</span>'; }
+function prInicio() {
+  var d = PR.d, ab = prAbertas(), rev = d.entregas.filter(function (e) { return /Recebida|Em revisão/.test(e.situacao); }).length, aj = d.demandas.filter(function (x) { return x.situacao === 'Ajustes solicitados'; });
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Olá, ' + pEsc(d.eu.nome.split(' ')[0]) + '</h3><p>Aqui está o que você precisa fazer na mobilização Sua Voz Importa.</p>' +
+    '<div class="a-nums"><div><b>' + ab.length + '</b><span>demanda(s) em aberto</span></div><div><b>' + aj.length + '</b><span>com ajustes pedidos</span></div><div><b>' + rev + '</b><span>entrega(s) em revisão</span></div><div><b>' + d.materiais.length + '</b><span>materiais disponíveis</span></div></div></div>' +
+    '<div class="p-card"><h3>O que fazer agora</h3>' + (ab.length ? ab.slice(0, 5).map(function (x) { return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(x.titulo) + '</b>' + prSit(x.situacao) + '</div><small>' + pEsc(x.id) + (x.prazo ? ' · prazo ' + pEsc(x.prazo) : '') + (d.eu.equipe && x.especialista ? ' · ' + pEsc(x.especialista) : '') + '</small></div>'; }).join('') + '<button class="p-btn p-btn-claro" data-ir="demandas">Ver todas as demandas</button>' : '<p class="p-vazio">Nenhuma demanda em aberto no momento.</p>') + '</div>' +
+    (d.comunicados.length ? '<div class="p-card"><h3>Último comunicado</h3><b>' + pEsc(d.comunicados[0].titulo) + '</b> <small>' + pEsc(d.comunicados[0].data) + '</small><p style="white-space:pre-wrap">' + pEsc(d.comunicados[0].texto) + '</p></div>' : '') +
+    (d.eu.equipe && d.mapos ? '<p class="p-nota">Equipe interna: a gestão completa (distribuir demandas, cadastrar materiais, revisar entregas, credenciamentos) fica no MAP OS › SOS Armys › JusArmy › Sua Voz Importa.</p>' : '');
+  document.querySelectorAll('[data-ir]').forEach(function (b) { b.onclick = function () { PR.sub = b.getAttribute('data-ir'); prDesenhar(); }; });
+}
+function prDemandas() {
+  var d = PR.d, l = d.demandas;
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">' + (d.eu.equipe ? 'Demandas em andamento' : 'Minhas demandas') + '</h3>' + (l.length ? l.map(function (x) {
+    var mats = d.materiais.filter(function (m) { return x.materiais.indexOf(m.id) >= 0; }), ents = d.entregas.filter(function (e) { return e.demanda === x.id; });
+    return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(x.titulo) + '</b>' + prSit(x.situacao) + '</div><small>' + pEsc(x.id) + ' · recebida em ' + pEsc(x.criada) + (x.prazo ? ' · <b>prazo ' + pEsc(x.prazo) + '</b>' : '') + (d.eu.equipe ? ' · ' + pEsc(x.especialista) : '') + '</small>' +
+      '<p>' + pEsc(x.descricao) + '</p>' + (mats.length ? '<small><b>Materiais:</b> ' + mats.map(function (m) { return pLink(m.link) ? '<a target="_blank" rel="noopener" href="' + pLink(m.link) + '">' + pEsc(m.titulo) + '</a>' : pEsc(m.titulo); }).join(' · ') + '</small>' : '') +
+      (ents.length ? '<div class="pr-ents">' + ents.map(function (e) { return '<div><small>' + pEsc(e.id) + ' · ' + pEsc(e.tipo) + ' · ' + pEsc(e.enviado) + '</small> ' + prSit(e.situacao) + (e.revisao ? '<p class="a-resp"><b>Retorno da revisão:</b> ' + pEsc(e.revisao) + '</p>' : '') + '</div>'; }).join('') + '</div>' : '') +
+      (d.eu.especialista && !d.eu.equipe ? '<div class="a-bts">' + (x.situacao === 'Enviada' ? '<button class="p-btn p-btn-claro" data-elab="' + pEsc(x.id) + '">Comecei a trabalhar</button>' : '') + (['Enviada', 'Em elaboração', 'Ajustes solicitados', 'Entregue', 'Em revisão'].indexOf(x.situacao) >= 0 ? '<button class="p-btn p-btn-roxo" data-ent="' + pEsc(x.id) + '">Enviar entrega</button>' : '') + '</div>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Nenhuma demanda por aqui.</p>') + '</div>';
+  document.querySelectorAll('[data-elab]').forEach(function (b) { b.onclick = function () { b.disabled = true; aToken().then(function (t) { return pChamar('sviProfDemandaSituacao', [t, b.getAttribute('data-elab'), 'Em elaboração']); }).then(function () { prCarregar(); }); }; });
+  document.querySelectorAll('[data-ent]').forEach(function (b) { b.onclick = function () { prEntregar(b.getAttribute('data-ent')); }; });
+}
+function prEntregar(id) {
+  pModal('<h3>Enviar entrega · ' + pEsc(id) + '</h3><label>Tipo de documento<select id="peTipo">' + PR.d.entTipos.map(function (t) { return '<option>' + pEsc(t) + '</option>'; }).join('') + '</select></label>' +
+    '<label>Arquivo (PDF, Word ou imagem, até 20 MB)<input type="file" id="peArq"></label><label>Observações para a coordenação<textarea id="peObs" rows="3" maxlength="1000"></textarea></label><div id="peRes"></div><button class="p-btn p-btn-roxo" id="peOk">Enviar</button>');
+  pE('peOk').onclick = function () {
+    var f = pE('peArq').files[0], bt = this; if (!f) return pAviso(pE('peRes'), 'erro', 'Escolha o arquivo.'); if (f.size > 20 * 1024 * 1024) return pAviso(pE('peRes'), 'erro', 'Arquivo maior que 20 MB.');
+    bt.disabled = true; bt.textContent = 'Enviando…'; var rd = new FileReader();
+    rd.onload = function () { var b64 = String(rd.result).split(',')[1];
+      aToken().then(function (t) { return pChamar('sviProfEntregar', [t, { demanda: id, tipo: pE('peTipo').value, obs: pE('peObs').value, arquivo: { nome: f.name, tipo: f.type, b64: b64 } }]); })
+        .then(function (r) { bt.disabled = false; bt.textContent = 'Enviar'; if (!r || !r.ok) return pAviso(pE('peRes'), 'erro', (r && r.erro) || 'Tente de novo.'); pFechar(); prCarregar(); }); };
+    rd.readAsDataURL(f);
+  };
+}
+function prMateriais() {
+  var l = PR.d.materiais;
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Materiais disponíveis</h3><p class="p-nota">' + (PR.d.eu.equipe ? 'Todos os materiais cadastrados pela coordenação.' : 'Materiais liberados pela coordenação para as suas demandas. Abra com o mesmo e-mail do seu credenciamento.') + '</p>' +
+    (l.length ? l.map(function (m) { return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(m.titulo) + '</b><span class="a-selo">' + pEsc(m.tipo) + '</span></div><small>' + pEsc(m.id) + (m.data ? ' · atualizado em ' + pEsc(m.data) : '') + (m.especialidades ? ' · ' + pEsc(m.especialidades) : '') + '</small>' +
+      (m.descricao ? '<p>' + pEsc(m.descricao) + '</p>' : '') + (pLink(m.link) ? '<a class="p-btn p-btn-claro" target="_blank" rel="noopener" href="' + pLink(m.link) + '">Abrir material</a>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Nenhum material liberado ainda.</p>') + '</div>';
+}
+function prEntregas() {
+  var d = PR.d, l = d.entregas;
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Entregas e análises</h3>' + (l.length ? l.map(function (e) { var dm = d.demandas.filter(function (x) { return x.id === e.demanda; })[0];
+    return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(e.tipo) + '</b>' + prSit(e.situacao) + '</div><small>' + pEsc(e.id) + ' · ' + pEsc(dm ? dm.titulo : e.demanda) + ' · enviada em ' + pEsc(e.enviado) + (d.eu.equipe ? ' · ' + pEsc(e.especialista) : '') + '</small>' +
+      (e.obs ? '<p>' + pEsc(e.obs) + '</p>' : '') + (e.revisao ? '<p class="a-resp"><b>Retorno da revisão:</b> ' + pEsc(e.revisao) + '</p>' : '') + (pLink(e.arquivo) ? '<a target="_blank" rel="noopener" href="' + pLink(e.arquivo) + '">Abrir arquivo</a>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Nenhuma entrega enviada ainda.</p>') + '</div>';
+}
+function prConversas() {
+  var d = PR.d, gs = d.grupos; if (!gs.some(function (g) { return g.id === PR.grupo; })) PR.grupo = gs[0].id;
+  var l = d.conversas.filter(function (c) { return c.grupo === PR.grupo; });
+  pE('prCorpo').innerHTML = '<div class="p-card"><div class="a-q-top"><h3 style="margin:0">Conversas da equipe</h3><div class="a-abas a-mini">' + gs.map(function (g) { return '<button class="' + (g.id === PR.grupo ? 'on' : '') + '" data-gr="' + g.id + '">' + pEsc(g.nome) + '</button>'; }).join('') + '</div></div>' +
+    '<div class="pr-chat">' + (l.length ? l.map(function (c) { return '<div class="pr-msg' + (c.meu ? ' meu' : '') + '"><small><b>' + pEsc(c.nome) + '</b> · ' + pEsc(c.data) + '</small><p>' + pEsc(c.texto) + '</p></div>'; }).join('') : '<p class="p-vazio">Nenhuma mensagem neste grupo ainda.</p>') + '</div>' +
+    '<label>Nova mensagem<textarea id="prMsg" rows="3" maxlength="3000" placeholder="Combinados, dúvidas e avisos da equipe. Não inclua dados pessoais de quem enviou relatos."></textarea></label><div id="prMRes"></div><button class="p-btn p-btn-roxo" id="prMOk">Enviar mensagem</button></div>';
+  document.querySelectorAll('[data-gr]').forEach(function (b) { b.onclick = function () { PR.grupo = b.getAttribute('data-gr'); prConversas(); }; });
+  pE('prMOk').onclick = function () { var bt = this, t = pE('prMsg').value; bt.disabled = true; aToken().then(function (tk) { return pChamar('sviProfConversa', [tk, PR.grupo, t]); }).then(function (r) { bt.disabled = false; if (!r || !r.ok) return pAviso(pE('prMRes'), 'erro', (r && r.erro) || 'Tente de novo.'); PR.sub = 'conversas'; prCarregar(); }); };
+  var ch = document.querySelector('.pr-chat'); if (ch) ch.scrollTop = ch.scrollHeight;
+}
+function prComunicados() {
+  var d = PR.d, l = d.comunicados;
+  pE('prCorpo').innerHTML = (d.eu.decide ? '<div class="p-card"><h3 style="margin-top:0">Publicar comunicado</h3><label>Título<input id="pcTit" maxlength="140"></label><label>Texto<textarea id="pcTxt" rows="4"></textarea></label><label>Para quem<select id="pcPara"><option>Todos</option><option>Equipe interna</option></select></label><div id="pcRes"></div><button class="p-btn p-btn-roxo" id="pcOk">Publicar</button></div>' : '') +
+    '<div class="p-card"><h3 style="margin-top:0">Comunicados da coordenação</h3>' + (l.length ? l.map(function (c) { return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(c.titulo) + '</b><small>' + pEsc(c.data) + (c.para === 'Equipe interna' ? ' · só equipe interna' : '') + '</small></div><p>' + pEsc(c.texto) + '</p><small>' + pEsc(c.por) + '</small>' +
+      (d.eu.decide ? ' <button class="p-btn p-btn-claro" data-ocl="' + pEsc(c.id) + '">Tirar do ar</button>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Nenhum comunicado publicado.</p>') + '</div>';
+  if (pE('pcOk')) pE('pcOk').onclick = function () { var bt = this; bt.disabled = true; aToken().then(function (t) { return pChamar('sviProfComunicado', [t, { titulo: pE('pcTit').value, texto: pE('pcTxt').value, para: pE('pcPara').value }]); }).then(function (r) { bt.disabled = false; if (!r || !r.ok) return pAviso(pE('pcRes'), 'erro', (r && r.erro) || 'Tente de novo.'); prCarregar(); }); };
+  document.querySelectorAll('[data-ocl]').forEach(function (b) { b.onclick = function () { var c = l.filter(function (x) { return x.id === b.getAttribute('data-ocl'); })[0]; b.disabled = true;
+    aToken().then(function (t) { return pChamar('sviProfComunicado', [t, { id: c.id, titulo: c.titulo, texto: c.texto, para: c.para, situacao: 'Oculto' }]); }).then(function () { prCarregar(); }); }; });
+}
+function prCred() {
+  var c = PR.d.cred;
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Meu credenciamento</h3>' + (c ? '<div class="pr-ficha"><div><small>Cadastro</small><b>' + pEsc(c.id) + '</b></div><div><small>Situação</small><b>' + pEsc(c.situacao) + '</b></div><div><small>Área</small><b>' + pEsc(c.area) + '</b></div><div><small>Formação</small><b>' + pEsc(c.formacao) + '</b></div>' +
+    '<div><small>Registro profissional</small><b>' + pEsc(c.registro || '—') + '</b></div><div><small>Cidade</small><b>' + pEsc(c.cidade) + '</b></div><div><small>Termo de confidencialidade</small><b>' + (c.termo ? 'Assinado em ' + pEsc(c.termo) : '—') + '</b></div><div><small>Acesso liberado em</small><b>' + pEsc(c.liberado || '—') + '</b></div></div>' +
+    '<p class="p-nota">Para corrigir algum dado ou pedir o seu termo assinado, fale com a coordenação do JusArmy pelos comunicados ou pela conversa da equipe.</p>' : '<p class="p-vazio">Credenciamento não encontrado.</p>') + '</div>';
+}
+function prAjuda() {
+  pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">Ajuda e orientações</h3>' +
+    '<div class="a-q"><b>Como funciona</b><p>A coordenação do JusArmy envia demandas para você. Cada demanda traz a descrição, o prazo e os materiais liberados. Quando terminar, envie a entrega pela própria demanda. A coordenação revisa e pode aprovar ou pedir ajustes. Você acompanha tudo em "Entregas e análises".</p></div>' +
+    '<div class="a-q"><b>Sigilo e proteção de dados</b><p>Os materiais são de uso restrito, conforme o termo de confidencialidade que você assinou. Não baixe, compartilhe ou publique conteúdos fora desta área. Não inclua dados pessoais de quem enviou relatos nas conversas.</p></div>' +
+    '<div class="a-q"><b>Tipos de entrega</b><p>Laudo técnico só pode ser enviado por profissional habilitado, com registro informado no credenciamento. Nos demais casos, use parecer, relatório ou contribuição técnica.</p></div>' +
+    '<div class="a-q"><b>Não consigo abrir um material</b><p>Os materiais abrem com o mesmo e-mail do seu credenciamento. Se aparecer "sem permissão", entre no Google com esse e-mail ou avise a coordenação.</p></div>' +
+    '<div class="a-q"><b>Como entrar</b><p>Sempre pela Área restrita do portal, com o seu e-mail e o código de acesso que chega na hora. Você não precisa entrar no MAP OS.</p></div></div>';
+}
 </script>
 </body>
 </html>
