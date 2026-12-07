@@ -439,6 +439,36 @@ body.modo-portal{background:#FBF4F9}
 #portal .p-rod-dev a{color:#F1A5AD;font-weight:800}
 @media(max-width:760px){.p-hero{min-height:0}.p-hero-foto{background:linear-gradient(180deg,rgba(60,10,68,.25) 0%,rgba(60,10,68,.88) 55%,#3C0A44 100%),url(https://cemlpkbhpndzfccujrdx.supabase.co/storage/v1/object/public/campanhas/marcas/svi-hero.webp) 72% top/auto 60% no-repeat}.p-hero-txt{padding-top:150px}}
 
+/* Área restrita (07/12) */
+.a-login{max-width:560px;margin:0 auto}
+.a-login .p-btn{margin-top:10px}
+.a-topo{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.a-topo small{display:block;color:#7C6680;font-size:12px}
+.a-selo{display:inline-block;background:#F6E6F0;color:var(--r5);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800}
+.a-selo.ok{background:var(--v4);color:var(--v5)}
+.a-abas{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.a-abas button{border:1.5px solid var(--borda);background:#fff;border-radius:999px;padding:8px 16px;font:800 13.5px Manrope,sans-serif;color:var(--r5);cursor:pointer}
+.a-abas button.on{background:var(--r4);border-color:var(--r4);color:#fff}
+.a-abas.a-mini{margin:0}.a-abas.a-mini button{padding:5px 12px;font-size:12.5px}
+#portal .a-ok,#portal .a-esp{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}
+#portal .a-ok{border-left:5px solid #B3CB97}#portal .a-esp{border-left:5px solid #F1A5AD}
+#area .p-card{margin-bottom:14px}
+.a-q{border-top:1px solid var(--borda);padding:12px 0}
+.a-q:first-of-type{border-top:0}
+.a-q p{white-space:pre-wrap;margin:6px 0}
+.a-q-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.a-resp{background:#FBF4F9;border-radius:14px;padding:10px 14px;margin:8px 0}
+.a-bts{display:flex;gap:8px;flex-wrap:wrap}
+.a-duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#portal .a-ck{display:flex;gap:8px;align-items:flex-start;font-weight:600}
+#portal .a-ck input{width:auto;margin-top:3px}
+#portal #area label{margin-bottom:10px}
+.a-nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.a-nums div{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:12px 14px}
+.a-nums b{display:block;font:900 26px Archivo,sans-serif;color:var(--r5)}
+.a-nums span{font-size:12.5px;color:#7C6680}
+@media(max-width:640px){.a-duas{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -449,7 +479,7 @@ body.modo-portal{background:#FBF4F9}
     <nav class="p-nav" id="pNav" aria-label="Menu principal">
       <a href="#inicio" data-sec="inicio">Início</a><a href="#mobilizacao" data-sec="mobilizacao">A Mobilização</a><a href="#dados" data-sec="dados">Relatos e Dados</a>
       <a href="#profissionais" data-sec="profissionais">Profissionais</a><a href="#credenciamento" data-sec="credenciamento">Credenciamentos</a><a href="#parceiros" data-sec="parceiros">Parceiros</a>
-      <a href="#creditos" data-sec="creditos">Créditos e Apoiadores</a><a href="#faq" data-sec="faq">FAQ</a><a href="#compartilhar" class="p-nav-sh" data-sec="compartilhar">Compartilhar Mobilização</a>
+      <a href="#creditos" data-sec="creditos">Créditos e Apoiadores</a><a href="#area" data-sec="area">Área restrita</a><a href="#faq" data-sec="faq">FAQ</a><a href="#compartilhar" class="p-nav-sh" data-sec="compartilhar">Compartilhar Mobilização</a>
     </nav>
     <button class="p-btn p-btn-rosa p-sh-top" onclick="pCompartilhar()"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>Compartilhar mobilização</button>
     <button class="p-menu" id="pMenuBtn" aria-label="Abrir menu" aria-expanded="false" onclick="pMenu()"><i></i><i></i><i></i></button>
@@ -604,6 +634,12 @@ body.modo-portal{background:#FBF4F9}
       </div>
       <h3>Textos prontos para divulgar</h3><div id="pTextos" class="p-textos"></div>
     </div>
+  </section>
+
+  <!-- ÁREA RESTRITA -->
+  <section id="area" class="p-sec">
+    <div class="p-sec-cab"><div><h2>Área restrita</h2><p>Espaço privado para quem participa da mobilização tirar dúvidas com o JusArmy, e para a equipe e os especialistas credenciados trabalharem. Nada daqui é público.</p></div></div>
+    <div id="aCorpo"><p class="p-vazio">Carregando…</p></div>
   </section>
 
   <!-- 9. FAQ -->
@@ -1099,6 +1135,7 @@ function compartilhar(){
 }
 var tT;function toast(m,ms){var t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tT);tT=setTimeout(function(){t.classList.remove('on')},ms||3500)}
 </script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 /* ===== Portal Sua Voz Importa: dados reais do MAP OS (números agregados e conteúdo publicado pela equipe) ===== */
 var P_API = 'https://script.google.com/macros/s/AKfycbz726zGhy4aDOOMWJHMOYh6h6QKpm6svEQFk9RxIBrjuYhoY9C9MvgqZopIOnhF3nWu/exec';
@@ -1295,6 +1332,115 @@ pE('pcConf').addEventListener('change', function () { pE('pcConfTxtL').classList
   if (/^#(relato|form)$/.test(location.hash)) pRelato();
   pCarregar();
 })();
+
+
+/* ===== Área restrita: perguntas privadas ao JusArmy e área de trabalho da equipe ===== */
+var A = { sb: null, eu: null, trab: null, aba: 'perguntas', email: '' };
+function aSb() {
+  if (A.sb) return Promise.resolve(A.sb);
+  return pChamar('campConfig').then(function (c) {
+    if (!c || !c.ok) throw new Error('Área restrita em manutenção. Tente mais tarde.');
+    A.sb = window.supabase.createClient(c.url, c.chave, { auth: { persistSession: true, storageKey: 'svi-sessao' } }); return A.sb;
+  });
+}
+function aToken() { return aSb().then(function (sb) { return sb.auth.getSession(); }).then(function (s) { return s.data.session ? s.data.session.access_token : null; }); }
+function aIniciar() {
+  var el = pE('aCorpo'); if (!el) return;
+  el.innerHTML = '<p class="p-vazio">Carregando…</p>';
+  aToken().then(function (t) { if (!t) return aEntrar(); return pChamar('sviEu', [t]).then(function (r) { if (!r || !r.ok) { if (/sess|Entre/i.test((r && r.erro) || '')) return aSair(true); throw new Error(r && r.erro); } A.eu = r; aDesenhar(); }); })
+    .catch(function (e) { el.innerHTML = '<div class="p-msg p-msg-erro">' + pEsc(e.message || 'Não foi possível abrir agora.') + '</div>'; });
+}
+function aEntrar() {
+  pE('aCorpo').innerHTML = '<div class="a-login p-card"><h3>Entrar na área restrita</h3><p>Para quem enviou relato (pelo formulário do MAP ou pela B-Army Unidos), para quem se cadastrou para tirar dúvidas com o JusArmy e para a equipe e especialistas credenciados. Sem senha: enviamos um código de 6 números para o seu e-mail.</p>' +
+    '<div id="aPasso1"><label>Seu e-mail<input id="aEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></label><button class="p-btn p-btn-roxo" id="aEnviar">Receber código ›</button></div>' +
+    '<div id="aPasso2" class="hide"><label>Código de 6 números<input id="aCod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><button class="p-btn p-btn-roxo" id="aConfirmar">Entrar ›</button> <button class="p-btn p-btn-claro" id="aVoltarEmail">Trocar e-mail</button></div><div id="aRes"></div>' +
+    '<p class="p-nota">Use o mesmo e-mail informado no seu relato. Assim reconhecemos você automaticamente.</p></div>';
+  pE('aEnviar').onclick = function () {
+    var em = pE('aEmail').value.trim().toLowerCase(), b = this; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return pAviso(pE('aRes'), 'erro', 'Informe um e-mail válido.');
+    b.disabled = true; pChamar('sviCodigo', [em]).then(function (r) { b.disabled = false; if (!r || !r.ok) return pAviso(pE('aRes'), 'erro', (r && r.erro) || 'Tente de novo.');
+      A.email = em; pE('aPasso1').classList.add('hide'); pE('aPasso2').classList.remove('hide'); pAviso(pE('aRes'), 'ok', 'Enviamos o código para ' + em + '. Confira também o spam.'); pE('aCod').focus(); })
+      .catch(function () { b.disabled = false; pAviso(pE('aRes'), 'erro', 'Sem conexão. Tente de novo.'); });
+  };
+  pE('aVoltarEmail').onclick = function () { pE('aPasso2').classList.add('hide'); pE('aPasso1').classList.remove('hide'); pE('aRes').innerHTML = ''; };
+  pE('aConfirmar').onclick = function () {
+    var c = pE('aCod').value.replace(/\D/g, ''), b = this; if (c.length !== 6) return pAviso(pE('aRes'), 'erro', 'Digite os 6 números do código.');
+    b.disabled = true; aSb().then(function (sb) { return sb.auth.verifyOtp({ email: A.email, token: c, type: 'email' }); }).then(function (r) { b.disabled = false;
+      if (r.error) return pAviso(pE('aRes'), 'erro', 'Código inválido ou vencido. Peça um novo.'); aIniciar(); });
+  };
+}
+function aSair(silencio) { aSb().then(function (sb) { return sb.auth.signOut(); }).then(function () { A.eu = null; A.trab = null; aEntrar(); if (!silencio) pAviso(pE('aRes'), 'ok', 'Você saiu da área restrita.'); }); }
+function aDesenhar() {
+  var e = A.eu, abas = [['perguntas', 'Minhas perguntas ao JusArmy']].concat(e.equipe ? [['trabalho', e.equipe.gestao ? 'Gestão e equipe' : 'Área de trabalho']] : []);
+  if (!abas.some(function (a) { return a[0] === A.aba; })) A.aba = abas[0][0];
+  pE('aCorpo').innerHTML = '<div class="a-topo"><div><small>Conectado(a) como</small><b>' + pEsc(e.email) + '</b>' + (e.equipe ? ' <span class="a-selo">' + pEsc(e.equipe.nivel) + '</span>' : '') + '</div><button class="p-btn p-btn-claro" id="aSair">Sair</button></div>' +
+    (abas.length > 1 ? '<div class="a-abas">' + abas.map(function (a) { return '<button class="' + (a[0] === A.aba ? 'on' : '') + '" data-aaba="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' : '') + '<div id="aAba"></div>';
+  pE('aSair').onclick = function () { aSair(); };
+  document.querySelectorAll('[data-aaba]').forEach(function (b) { b.onclick = function () { A.aba = b.getAttribute('data-aaba'); aDesenhar(); }; });
+  if (A.aba === 'trabalho') aTrabalho(); else aPerguntas();
+}
+function aPerguntas() {
+  var e = A.eu, el = pE('aAba'), h = '';
+  if (e.validado) {
+    var resta = Math.max(0, e.limite - e.usadas);
+    h += '<div class="p-card a-ok"><b>Participação confirmada</b><span>' + pEsc(e.origem) + '</span></div>';
+    h += resta ? '<form class="p-card" id="aPerg"><h3>Enviar pergunta ao JusArmy</h3><p class="p-nota">Sua pergunta é privada: só você e a equipe do JusArmy veem. Você pode enviar até ' + e.limite + ' perguntas (restam ' + resta + '). Não inclua dados de outras pessoas.</p>' +
+      '<label>Assunto<select name="tema">' + e.temas.map(function (t) { return '<option>' + pEsc(t) + '</option>'; }).join('') + '</select></label><label>Sua pergunta<textarea name="pergunta" rows="5" maxlength="2000" placeholder="Conte de forma objetiva o que você precisa saber."></textarea></label><div id="aPRes"></div><button class="p-btn p-btn-roxo">Enviar pergunta ›</button></form>'
+      : '<div class="p-card"><b>Você já usou as ' + e.limite + ' perguntas disponíveis.</b><p>Acompanhe as respostas abaixo. A equipe avisa por e-mail quando houver resposta.</p></div>';
+  } else if (e.cadastro) {
+    h += '<div class="p-card a-esp"><b>Cadastro recebido: ' + pEsc(e.situacao || 'Aguardando validação') + '</b><p>A equipe confere o seu cadastro com os registros da mobilização. Quando for validado, você recebe um e-mail e já pode enviar suas perguntas.</p></div>';
+  } else {
+    h += '<form class="p-card" id="aCad"><h3>Cadastro para tirar dúvidas com o JusArmy</h3><p class="p-nota">Não encontramos um relato com este e-mail. Se você esteve nos shows e foi afetado(a), cadastre-se. A equipe valida o cadastro antes de liberar as perguntas. Se você enviou relato com outro e-mail, saia e entre com ele.</p>' +
+      '<label>Nome completo *<input name="nome" maxlength="120" required></label><div class="a-duas"><label>WhatsApp<input name="whatsapp" maxlength="30"></label><label>Cidade / estado<input name="cidade" maxlength="80"></label></div>' +
+      '<label>Como você participou dos shows de 28, 30 ou 31 de outubro?<textarea name="como" rows="3" maxlength="300"></textarea></label>' +
+      '<label class="a-ck"><input type="checkbox" name="aceite"> Autorizo o uso destes dados pela equipe do JusArmy e do MAP para validar meu cadastro e responder às minhas perguntas, conforme a política de privacidade.</label><div id="aCRes"></div><button class="p-btn p-btn-roxo">Enviar cadastro ›</button></form>';
+  }
+  h += '<div class="p-card"><h3>Minhas perguntas</h3>' + (e.perguntas.length ? e.perguntas.map(function (q) { return '<div class="a-q"><div class="a-q-top"><span class="a-selo ' + (q.situacao === 'Respondida' ? 'ok' : '') + '">' + pEsc(q.situacao) + '</span><small>' + pEsc(q.id) + ' · ' + pEsc(q.criada) + ' · ' + pEsc(q.tema) + '</small></div><p>' + pEsc(q.pergunta) + '</p>' +
+    (q.resposta ? '<div class="a-resp"><b>Resposta do JusArmy</b> <small>' + pEsc(q.respondida) + '</small><p>' + pEsc(q.resposta) + '</p></div>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Você ainda não enviou perguntas.</p>') +
+    '<p class="p-nota">As respostas são orientações gerais da equipe jurídica e não substituem a contratação de advogado(a) para o seu caso.</p></div>';
+  el.innerHTML = h;
+  if (pE('aPerg')) pE('aPerg').onsubmit = function (ev) { ev.preventDefault(); var f = this, b = f.querySelector('button'); b.disabled = true;
+    aToken().then(function (t) { return pChamar('sviPerguntar', [t, { tema: f.tema.value, pergunta: f.pergunta.value }]); }).then(function (r) { b.disabled = false;
+      if (!r || !r.ok) return pAviso(pE('aPRes'), 'erro', (r && r.erro) || 'Tente de novo.'); pAviso(pE('aPRes'), 'ok', 'Pergunta enviada (' + r.id + ').'); setTimeout(aIniciar, 900); }); };
+  if (pE('aCad')) pE('aCad').onsubmit = function (ev) { ev.preventDefault(); var f = this, b = f.querySelector('button'); b.disabled = true;
+    aToken().then(function (t) { return pChamar('sviCadastrar', [t, { nome: f.nome.value, whatsapp: f.whatsapp.value, cidade: f.cidade.value, como: f.como.value, aceite: f.aceite.checked }]); }).then(function (r) { b.disabled = false;
+      if (!r || !r.ok) return pAviso(pE('aCRes'), 'erro', (r && r.erro) || 'Tente de novo.'); aIniciar(); }); };
+}
+function aTrabalho() {
+  var el = pE('aAba'); el.innerHTML = '<p class="p-vazio">Carregando a área de trabalho…</p>';
+  aToken().then(function (t) { return pChamar('sviTrabalho', [t]); }).then(function (r) {
+    if (!r || !r.ok) throw new Error((r && r.erro) || 'Sem acesso.');
+    A.trab = r; A.tf = A.tf || 'Aguardando'; aTrabDesenhar();
+  }).catch(function (e) { el.innerHTML = '<div class="p-msg p-msg-erro">' + pEsc(e.message) + '</div>'; });
+}
+function aTrabDesenhar() {
+  var r = A.trab, eu = r.eu, el = pE('aAba'), n = r.numeros || {}, ps = r.perguntas, f = A.tf;
+  var cont = function (s) { return ps.filter(function (q) { return q.situacao === s; }).length; };
+  var lista = ps.filter(function (q) { return f === 'Todas' || q.situacao === f; });
+  var pend = r.cadastros.filter(function (c) { return c.situacao === 'Aguardando validação'; });
+  el.innerHTML = '<div class="a-nums"><div><b>' + pNum(n.total) + '</b><span>relatos</span></div><div><b>' + pNum(cont('Aguardando')) + '</b><span>perguntas aguardando</span></div><div><b>' + pNum(cont('Em análise')) + '</b><span>em análise</span></div><div><b>' + pNum(cont('Respondida')) + '</b><span>respondidas</span></div>' +
+    (eu.equipe ? '<div><b>' + pNum(pend.length) + '</b><span>cadastros para validar</span></div>' : '') + '</div>' +
+    (eu.equipe && r.mapos ? '<p class="p-nota">A gestão completa dos relatos (triagem, fichas e dossiê) fica no MAP OS › SOS Armys › JusArmy › Sua Voz Importa. <a href="' + pLink(r.mapos) + '" target="_blank" rel="noopener">Abrir o MAP OS</a></p>' : '') +
+    (eu.especialista && !eu.equipe ? '<p class="p-nota">Você vê só as perguntas que a equipe encaminhou para você, sem os dados pessoais de quem perguntou.</p>' : '') +
+    (eu.equipe && pend.length ? '<div class="p-card"><h3>Cadastros para validar</h3><p class="p-nota">Confira se a pessoa esteve nos shows (ex.: conversa, comprovante ou relato com outro e-mail) antes de validar.</p>' + pend.map(function (c) { return '<div class="a-q"><b>' + pEsc(c.nome) + '</b> <small>' + pEsc(c.email) + ' · ' + pEsc(c.zap) + ' · ' + pEsc(c.cidade) + ' · ' + pEsc(c.criado) + '</small>' +
+      (c.como ? '<p>' + pEsc(c.como) + '</p>' : '') + '<div class="a-bts"><button class="p-btn p-btn-roxo" data-val="Validado|' + pEsc(c.email) + '">Validar</button><button class="p-btn p-btn-claro" data-val="Não validado|' + pEsc(c.email) + '">Não validar</button></div></div>'; }).join('') + '</div>' : '') +
+    '<div class="p-card"><div class="a-q-top"><h3 style="margin:0">Perguntas ao JusArmy</h3><div class="a-abas a-mini">' + ['Aguardando', 'Em análise', 'Respondida', 'Todas'].map(function (s) { return '<button class="' + (s === f ? 'on' : '') + '" data-tf="' + s + '">' + s + '</button>'; }).join('') + '</div></div>' +
+    (lista.length ? lista.map(function (q) { return '<div class="a-q"><div class="a-q-top"><span class="a-selo ' + (q.situacao === 'Respondida' ? 'ok' : '') + '">' + pEsc(q.situacao) + '</span><small>' + pEsc(q.id) + ' · ' + pEsc(q.criada) + ' · ' + pEsc(q.tema) + (q.nome ? ' · ' + pEsc(q.nome) : '') + (q.encaminhada ? ' · com ' + pEsc(q.encaminhada) : '') + '</small></div>' +
+      '<p>' + pEsc(q.pergunta) + '</p>' + (q.resposta ? '<div class="a-resp"><b>Resposta</b>' + (q.por ? ' <small>' + pEsc(q.por) + ' · ' + pEsc(q.em) + '</small>' : '') + '<p>' + pEsc(q.resposta) + '</p></div>' : '') + '<button class="p-btn p-btn-claro" data-resp="' + pEsc(q.id) + '">' + (q.resposta ? 'Editar' : 'Responder') + '</button></div>'; }).join('') : '<p class="p-vazio">Nada nesta lista.</p>') + '</div>';
+  document.querySelectorAll('[data-tf]').forEach(function (b) { b.onclick = function () { A.tf = b.getAttribute('data-tf'); aTrabDesenhar(); }; });
+  document.querySelectorAll('[data-val]').forEach(function (b) { b.onclick = function () { var p = b.getAttribute('data-val').split('|'); b.disabled = true;
+    aToken().then(function (t) { return pChamar('sviTrabValidar', [t, p[1], p[0]]); }).then(function (x) { if (!x || !x.ok) { b.disabled = false; return alert((x && x.erro) || 'Tente de novo.'); } aTrabalho(); }); }; });
+  document.querySelectorAll('[data-resp]').forEach(function (b) { b.onclick = function () {
+    var q = ps.filter(function (x) { return x.id === b.getAttribute('data-resp'); })[0];
+    pModal('<h3>' + pEsc(q.id) + ' · ' + pEsc(q.tema) + '</h3><p>' + pEsc(q.pergunta) + '</p><label>Resposta (a pessoa vê só na área restrita)<textarea id="aRTxt" rows="7" maxlength="5000">' + pEsc(q.resposta) + '</textarea></label>' +
+      '<label>Situação<select id="aRSit">' + ['Aguardando', 'Em análise', 'Respondida', 'Cancelada'].map(function (s) { return '<option' + (s === q.situacao ? ' selected' : '') + '>' + s + '</option>'; }).join('') + '</select></label>' +
+      (eu.equipe ? '<label>Encaminhar para especialista<select id="aREnc"><option value="">Ninguém</option>' + r.especialistas.map(function (s) { return '<option value="' + pEsc(s.email) + '"' + (s.email === q.encaminhada ? ' selected' : '') + '>' + pEsc(s.nome + ' · ' + s.area) + '</option>'; }).join('') + '</select></label>' +
+        '<label>Observação interna<textarea id="aRObs" rows="2">' + pEsc(q.obs) + '</textarea></label>' : '') + '<div id="aRRes"></div><button class="p-btn p-btn-roxo" id="aRSalvar">Salvar</button>');
+    pE('aRSalvar').onclick = function () { var bt = this, d = { id: q.id, resposta: pE('aRTxt').value, situacao: pE('aRSit').value }; if (pE('aREnc')) { d.encaminhada = pE('aREnc').value; d.obs = pE('aRObs').value; }
+      bt.disabled = true; aToken().then(function (t) { return pChamar('sviTrabResponder', [t, d]); }).then(function (x) { bt.disabled = false; if (!x || !x.ok) return pAviso(pE('aRRes'), 'erro', (x && x.erro) || 'Tente de novo.'); pFechar(); aTrabalho(); }); };
+  }; });
+}
+if (/^#(minha-area|area)/.test(location.hash)) setTimeout(function () { var s = pE('area'); if (s) s.scrollIntoView(); }, 600);
+aIniciar();
 </script>
 </body>
 </html>
