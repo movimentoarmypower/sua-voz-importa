@@ -1351,9 +1351,9 @@ function aIniciar() {
     .catch(function (e) { el.innerHTML = '<div class="p-msg p-msg-erro">' + pEsc(e.message || 'Não foi possível abrir agora.') + '</div>'; });
 }
 function aEntrar() {
-  pE('aCorpo').innerHTML = '<div class="a-login p-card"><h3>Entrar na área restrita</h3><p>Para quem enviou relato (pelo formulário do MAP ou pela B-Army Unidos), para quem se cadastrou para tirar dúvidas com o JusArmy e para a equipe e especialistas credenciados. Sem senha: enviamos um código de 6 números para o seu e-mail.</p>' +
+  pE('aCorpo').innerHTML = '<div class="a-login p-card"><h3>Entrar na área restrita</h3><p>Para quem enviou relato (pelo formulário do MAP ou pela B-Army Unidos), para quem se cadastrou para tirar dúvidas com o JusArmy e para a equipe e especialistas credenciados. Sem senha: enviamos um código de acesso para o seu e-mail.</p>' +
     '<div id="aPasso1"><label>Seu e-mail<input id="aEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></label><button class="p-btn p-btn-roxo" id="aEnviar">Receber código ›</button></div>' +
-    '<div id="aPasso2" class="hide"><label>Código de 6 números<input id="aCod" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></label><button class="p-btn p-btn-roxo" id="aConfirmar">Entrar ›</button> <button class="p-btn p-btn-claro" id="aVoltarEmail">Trocar e-mail</button></div><div id="aRes"></div>' +
+    '<div id="aPasso2" class="hide"><label>Código enviado para o seu e-mail<input id="aCod" inputmode="numeric" maxlength="8" autocomplete="one-time-code"></label><button class="p-btn p-btn-roxo" id="aConfirmar">Entrar ›</button> <button class="p-btn p-btn-claro" id="aVoltarEmail">Trocar e-mail</button></div><div id="aRes"></div>' +
     '<p class="p-nota">Use o mesmo e-mail informado no seu relato. Assim reconhecemos você automaticamente.</p></div>';
   pE('aEnviar').onclick = function () {
     var em = pE('aEmail').value.trim().toLowerCase(), b = this; if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return pAviso(pE('aRes'), 'erro', 'Informe um e-mail válido.');
@@ -1363,7 +1363,7 @@ function aEntrar() {
   };
   pE('aVoltarEmail').onclick = function () { pE('aPasso2').classList.add('hide'); pE('aPasso1').classList.remove('hide'); pE('aRes').innerHTML = ''; };
   pE('aConfirmar').onclick = function () {
-    var c = pE('aCod').value.replace(/\D/g, ''), b = this; if (c.length !== 6) return pAviso(pE('aRes'), 'erro', 'Digite os 6 números do código.');
+    var c = pE('aCod').value.replace(/\D/g, ''), b = this; if (c.length < 6) return pAviso(pE('aRes'), 'erro', 'Digite todos os números do código que chegou no seu e-mail.');
     b.disabled = true; aSb().then(function (sb) { return sb.auth.verifyOtp({ email: A.email, token: c, type: 'email' }); }).then(function (r) { b.disabled = false;
       if (r.error) return pAviso(pE('aRes'), 'erro', 'Código inválido ou vencido. Peça um novo.'); aIniciar(); });
   };
