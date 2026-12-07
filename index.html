@@ -504,6 +504,8 @@ body.modo-portal{background:#FBF4F9}
 .pr-ficha div{background:#FBF4F9;border-radius:14px;padding:10px 12px}.pr-ficha small{display:block;color:#7C6680;font-size:12px}
 @media(max-width:820px){.pr-g{grid-template-columns:1fr}.pr-nav{position:static;flex-direction:row;overflow-x:auto;border-radius:18px}.pr-nav button{white-space:nowrap}}
 
+.pr-hist{margin:8px 0;font-size:13.5px}.pr-hist summary{cursor:pointer;font-weight:800;color:var(--r5)}.pr-hist div{border-left:3px solid #F6E6F0;padding:4px 10px;margin:6px 0}
+
 </style>
 </head>
 <body>
@@ -1506,6 +1508,7 @@ function prDesenhar() {
 }
 function prAbertas() { return PR.d.demandas.filter(function (x) { return ['Enviada', 'Em elaboração', 'Ajustes solicitados'].indexOf(x.situacao) >= 0; }); }
 function prCont(s) { var n = s === 'demandas' ? prAbertas().length : s === 'comunicados' ? PR.d.comunicados.length : 0; return n ? ' <span class="pr-n">' + n + '</span>' : ''; }
+function prPri(p) { p = p || 'Normal'; return p === 'Normal' ? '' : '<span class="a-selo' + (p === 'Urgente' || p === 'Alta' ? ' al' : '') + '">' + pEsc(p) + '</span>'; }
 function prSit(s) { var ok = /Aprovada|Integrada/.test(s), al = /Ajustes|Enviada/.test(s); return '<span class="a-selo' + (ok ? ' ok' : '') + (al ? ' al' : '') + '">' + pEsc(s) + '</span>'; }
 function prInicio() {
   var d = PR.d, ab = prAbertas(), rev = d.entregas.filter(function (e) { return /Recebida|Em revisão/.test(e.situacao); }).length, aj = d.demandas.filter(function (x) { return x.situacao === 'Ajustes solicitados'; });
@@ -1520,9 +1523,13 @@ function prDemandas() {
   var d = PR.d, l = d.demandas;
   pE('prCorpo').innerHTML = '<div class="p-card"><h3 style="margin-top:0">' + (d.eu.equipe ? 'Demandas em andamento' : 'Minhas demandas') + '</h3>' + (l.length ? l.map(function (x) {
     var mats = d.materiais.filter(function (m) { return x.materiais.indexOf(m.id) >= 0; }), ents = d.entregas.filter(function (e) { return e.demanda === x.id; });
-    return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(x.titulo) + '</b>' + prSit(x.situacao) + '</div><small>' + pEsc(x.id) + ' · recebida em ' + pEsc(x.criada) + (x.prazo ? ' · <b>prazo ' + pEsc(x.prazo) + '</b>' : '') + (d.eu.equipe ? ' · ' + pEsc(x.especialista) : '') + '</small>' +
-      '<p>' + pEsc(x.descricao) + '</p>' + (mats.length ? '<small><b>Materiais:</b> ' + mats.map(function (m) { return pLink(m.link) ? '<a target="_blank" rel="noopener" href="' + pLink(m.link) + '">' + pEsc(m.titulo) + '</a>' : pEsc(m.titulo); }).join(' · ') + '</small>' : '') +
+    var ex = x.extra || {}, hs = ((d.hist || {})[x.id] || []).slice().reverse();
+    return '<div class="a-q"><div class="a-q-top"><b>' + pEsc(x.titulo) + '</b><span>' + prPri(ex.prioridade) + ' ' + prSit(x.situacao) + '</span></div><small>' + pEsc(x.id) + ' · enviada em ' + pEsc(x.criada) + (x.prazo ? ' · <b>prazo ' + pEsc(x.prazo) + '</b>' : '') +
+      (ex.entregueEm ? ' · entregue em ' + pEsc(ex.entregueEm) : '') + (ex.concluidaEm ? ' · concluída em ' + pEsc(ex.concluidaEm) : '') + (ex.revisor ? ' · revisão: ' + pEsc((d.revisores || {})[ex.revisor] || ex.revisor) : '') + (d.eu.equipe ? ' · ' + pEsc(x.especialista) : '') + '</small>' +
+      '<p>' + pEsc(x.descricao) + '</p>' + ((ex.anexos || []).length ? '<small><b>Anexos:</b> ' + ex.anexos.map(function (an) { return pLink(an.url) ? '<a target="_blank" rel="noopener" href="' + pLink(an.url) + '">' + pEsc(an.nome) + '</a>' : pEsc(an.nome); }).join(' · ') + '</small><br>' : '') +
+      (ex.conclusao ? '<div class="a-resp"><b>Registro de conclusão</b><p>' + pEsc(ex.conclusao) + '</p></div>' : '') + (mats.length ? '<small><b>Materiais:</b> ' + mats.map(function (m) { return pLink(m.link) ? '<a target="_blank" rel="noopener" href="' + pLink(m.link) + '">' + pEsc(m.titulo) + '</a>' : pEsc(m.titulo); }).join(' · ') + '</small>' : '') +
       (ents.length ? '<div class="pr-ents">' + ents.map(function (e) { return '<div><small>' + pEsc(e.id) + ' · ' + pEsc(e.tipo) + ' · ' + pEsc(e.enviado) + '</small> ' + prSit(e.situacao) + (e.revisao ? '<p class="a-resp"><b>Retorno da revisão:</b> ' + pEsc(e.revisao) + '</p>' : '') + '</div>'; }).join('') + '</div>' : '') +
+      (hs.length ? '<details class="pr-hist"><summary>Histórico (' + hs.length + ')</summary>' + hs.map(function (h) { return '<div><small>' + pEsc(h.data) + ' · ' + pEsc(h.quem) + '</small><br>' + pEsc(h.acao) + (h.det ? ' <small>· ' + pEsc(h.det) + '</small>' : '') + '</div>'; }).join('') + '</details>' : '') +
       (d.eu.especialista && !d.eu.equipe ? '<div class="a-bts">' + (x.situacao === 'Enviada' ? '<button class="p-btn p-btn-claro" data-elab="' + pEsc(x.id) + '">Comecei a trabalhar</button>' : '') + (['Enviada', 'Em elaboração', 'Ajustes solicitados', 'Entregue', 'Em revisão'].indexOf(x.situacao) >= 0 ? '<button class="p-btn p-btn-roxo" data-ent="' + pEsc(x.id) + '">Enviar entrega</button>' : '') + '</div>' : '') + '</div>'; }).join('') : '<p class="p-vazio">Nenhuma demanda por aqui.</p>') + '</div>';
   document.querySelectorAll('[data-elab]').forEach(function (b) { b.onclick = function () { b.disabled = true; aToken().then(function (t) { return pChamar('sviProfDemandaSituacao', [t, b.getAttribute('data-elab'), 'Em elaboração']); }).then(function () { prCarregar(); }); }; });
   document.querySelectorAll('[data-ent]').forEach(function (b) { b.onclick = function () { prEntregar(b.getAttribute('data-ent')); }; });
